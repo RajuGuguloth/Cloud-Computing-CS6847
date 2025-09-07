@@ -1,0 +1,19 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: reverser-app-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: reverser-app-deployment # The name of the deployment to scale
+  minReplicas: 1   # Minimum number of pods
+  maxReplicas: 10  # Maximum number of pods to scale out to
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        # Scale up if the average CPU usage across all pods exceeds 50% of their requested CPU
+        averageUtilization: 50

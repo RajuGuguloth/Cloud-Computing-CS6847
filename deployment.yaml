@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reverser-app-deployment
+spec:
+  replicas: 1 # This sets a fixed number of pods (no auto-scaling)
+  selector:
+    matchLabels:
+      app: reverser-app
+  template:
+    metadata:
+      labels:
+        app: reverser-app
+    spec:
+      containers:
+      - name: reverser-container
+        image: rajnaik26/reverser-app:latest # Your image from Docker Hub
+        ports:
+        - containerPort: 5001
+        # It's good practice to define resource requests for pods
+        resources:
+          requests:
+            cpu: "100m" # Requests 0.1 of a CPU core
+          limits:
+            cpu: "200m" # Can burst up to 0.2 of a CPU core
+
+nano service.yaml
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: reverser-app-service
+spec:
+  type: NodePort # Exposes the service on the VM's IP at a static port
+  selector:
+    app: reverser-app # This must match the 'app' label in your deployment
+  ports:
+    - protocol: TCP
+      port: 80 # Port for the service inside the cluster
+      targetPort: 5001 # Port on your container that traffic is sent to
+      # Kubernetes will assign a NodePort automatically from the range 30000-32767

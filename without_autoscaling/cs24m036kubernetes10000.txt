@@ -1,0 +1,1 @@
+average_response_time=39673.24ms
